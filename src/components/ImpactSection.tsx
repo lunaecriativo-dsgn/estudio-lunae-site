@@ -38,7 +38,7 @@ const ImpactSection = () => {
 
       <div className="section-container max-w-6xl mx-auto px-6 md:px-12">
         <div className="max-w-3xl mb-20 text-left">
-          <span className="font-body font-bold text-secondary tracking-widest uppercase text-xs md:text-sm block mb-4">
+          <span className="font-body font-bold text-[#443A94] tracking-widest uppercase text-xs md:text-sm block mb-4">
             ✦ O IMPACTO QUE CRIAMOS
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-normal text-primary leading-tight">

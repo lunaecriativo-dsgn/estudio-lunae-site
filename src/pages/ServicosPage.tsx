@@ -4,8 +4,13 @@ import { ChevronRight, Home, ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
-import { frentes } from "@/data/servicos";
-import { SITE_URL } from "@/lib/site";
+import { todosServicos } from "@/data/servicos";
+
+const passos = [
+  { n: "1", titulo: "Conversa", texto: "Entendemos o seu negócio e o que você precisa agora." },
+  { n: "2", titulo: "Proposta sob medida", texto: "Montamos o orçamento só com o que faz sentido para você." },
+  { n: "3", titulo: "Construímos juntas", texto: "Você acompanha cada etapa e participa das decisões." },
+];
 
 const etapas = [
   { nome: "Descobrir", texto: "Conversa, briefing e diagnóstico do seu negócio." },
@@ -20,19 +25,26 @@ const foraDoEscopo = [
   "Tráfego pago e anúncios",
   "Captação presencial de foto e vídeo",
   "Impressão gráfica",
-  "Custos de domínio, hospedagem e ferramentas de terceiros",
+  "Custos de terceiros: domínio, hospedagem e ferramentas pagas",
 ];
+
+const Cartao = ({ titulo, children }: { titulo: string; children: React.ReactNode }) => (
+  <div className="p-6 md:p-8 bg-white rounded-2xl border border-[#443A94]/15 shadow-sm text-left">
+    <h3 className="text-2xl font-display font-normal text-primary mb-2">{titulo}</h3>
+    <div className="font-body text-sm md:text-base text-muted-foreground font-light leading-relaxed">{children}</div>
+  </div>
+);
 
 const ServicosPage = () => {
   const servicosSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Nossos Serviços | Soluções Digitais Lunae",
-    "description": "Marca, presença e gestão: Identidade Visual, Complementos Ilustrados, Materiais Gráficos, Instagram Estratégico, Presença Digital, Portfólio, Gestão de Redes Sociais e Gestão de Leads.",
+    "name": "Nossos Serviços | Lunae",
+    "description": "Gestão de Redes Sociais, Identidade Visual e Criação de Sites, com proposta sob medida.",
     "publisher": {
       "@type": "Organization",
       "name": "Lunae Estúdio Criativo",
-      "logo": `${SITE_URL}/logo-lunae.png`
+      "logo": "https://lunaecriativo.com.br/logo-lunae.png"
     }
   };
 
@@ -40,7 +52,7 @@ const ServicosPage = () => {
     <>
       <SEO
         title="Nossos Serviços | Lunae Estúdio Criativo"
-        description="Serviços modulares de marca, presença e gestão: você leva só o que precisa. Identidade visual, Instagram, site, portfólio, ilustrações, materiais gráficos e gestão."
+        description="Cuidamos das suas redes sociais todo mês e, quando você precisar, criamos a identidade visual e o site da sua marca. Você leva só o que faz sentido para o seu momento."
         schema={servicosSchema}
       />
 
@@ -62,107 +74,105 @@ const ServicosPage = () => {
                 <span className="text-primary font-medium" aria-current="page">Serviços</span>
               </nav>
 
-              {/* Título */}
-              <div className="text-center max-w-4xl mx-auto mb-20">
+              {/* 1. Abertura */}
+              <div className="text-center max-w-3xl mx-auto mb-16">
                 <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-normal text-primary leading-tight mb-6">
-                  Nossas Soluções
+                  Arrumamos a vitrine do seu negócio.
                 </h1>
                 <p className="text-lg md:text-xl font-body text-muted-foreground leading-relaxed">
-                  Você escolhe só o que precisa. Tudo é modular.
+                  Cuidamos das suas redes sociais todo mês e, quando você precisar, criamos a identidade visual e o site
+                  da sua marca. Você leva só o que faz sentido para o seu momento.
                 </p>
-                <Link
-                  to="#como-funciona"
-                  className="inline-flex items-center min-h-[44px] mt-2 font-body font-bold text-sm text-primary underline underline-offset-4"
-                >
-                  Como funciona a contratação
-                </Link>
               </div>
 
-              {/* Frentes e serviços */}
-              <div className="space-y-20 mb-24">
-                {frentes.map((frente) => (
-                  <section key={frente.id} aria-labelledby={`frente-${frente.id}`}>
-                    <div className="text-center max-w-2xl mx-auto mb-10">
-                      <h2 id={`frente-${frente.id}`} className="text-3xl md:text-4xl font-display font-normal text-primary mb-3">
-                        {frente.title}
-                      </h2>
-                      <p className="font-body text-sm md:text-base text-muted-foreground font-light leading-relaxed">
-                        {frente.description}
-                      </p>
-                    </div>
-
-                    <ul className="flex flex-wrap justify-center gap-8 max-w-5xl mx-auto">
-                      {frente.servicos.map((sol) => {
-                        const Icon = sol.icon;
-                        return (
-                          <li
-                            key={sol.id}
-                            className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] flex"
-                          >
-                            <article className="flex flex-col justify-between w-full p-8 rounded-3xl bg-white border border-[#443A94]/15 hover:border-[#443A94]/40 shadow-sm hover:shadow-md transition-all duration-300 motion-safe:hover:-translate-y-1 text-left">
-                              <div className="space-y-5">
-                                <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
-                                  <Icon aria-hidden="true" className="w-6 h-6 text-[#443A94]" />
-                                </div>
-                                <h3 className="text-xl md:text-2xl font-display font-normal text-primary leading-tight">
-                                  {sol.title}
-                                </h3>
-                                <p className="font-body text-sm text-muted-foreground leading-relaxed font-light">
-                                  {sol.short}
-                                </p>
+              {/* 2. Os 3 serviços */}
+              <section aria-label="Nossos serviços" className="mb-24">
+                <ul className="grid lg:grid-cols-3 gap-8">
+                  {todosServicos.map((sol) => {
+                    const Icon = sol.icon;
+                    const destaque = !!sol.principal;
+                    return (
+                      <li key={sol.id} className="flex">
+                        <article
+                          className={`flex flex-col justify-between w-full p-8 rounded-3xl border shadow-sm hover:shadow-md transition-shadow duration-300 text-left ${
+                            destaque
+                              ? "bg-[#443A94] text-white border-[#443A94]"
+                              : "bg-white text-primary border-[#443A94]/15"
+                          }`}
+                        >
+                          <div className="space-y-5">
+                            <div className="flex items-start justify-between gap-3">
+                              <div
+                                className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                                  destaque ? "bg-white/10" : "bg-secondary/10"
+                                }`}
+                              >
+                                <Icon aria-hidden="true" className={`w-6 h-6 ${destaque ? "text-[#FBE929]" : "text-[#443A94]"}`} />
                               </div>
+                              {destaque && (
+                                <span className="font-body text-xs font-bold uppercase tracking-widest bg-[#FBE929] text-[#1B1B1B] px-3 py-1.5 rounded-full">
+                                  Serviço principal
+                                </span>
+                              )}
+                            </div>
+                            <h2 className={`text-2xl md:text-3xl font-display font-normal leading-tight ${destaque ? "text-white" : "text-primary"}`}>
+                              {sol.title}
+                            </h2>
+                            <p className={`font-body text-sm md:text-base leading-relaxed font-light ${destaque ? "text-white/90" : "text-muted-foreground"}`}>
+                              {sol.short}
+                            </p>
+                          </div>
 
-                              <div className="pt-6">
-                                <Link
-                                  to={sol.url}
-                                  className="inline-flex items-center gap-2 font-body font-bold text-sm text-primary hover:text-[#443A94] underline underline-offset-4 min-h-[44px]"
-                                  aria-label={`Ver detalhes de ${sol.title}`}
-                                >
-                                  Ver detalhes <ArrowRight size={16} aria-hidden="true" />
-                                </Link>
-                              </div>
-                            </article>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                ))}
-              </div>
+                          <div className="pt-8">
+                            <Link
+                              to={sol.url}
+                              className={`inline-flex items-center gap-2 font-body font-bold text-sm underline underline-offset-4 min-h-[44px] ${
+                                destaque ? "text-white hover:text-[#FBE929]" : "text-primary hover:text-[#443A94]"
+                              }`}
+                              aria-label={`Ver detalhes de ${sol.title}`}
+                            >
+                              Ver detalhes <ArrowRight size={16} aria-hidden="true" />
+                            </Link>
+                          </div>
+                        </article>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
 
-              {/* Como funciona: único lugar do site com contrato mensal, "não cobramos duas vezes" e processo */}
-              <section id="como-funciona" className="scroll-mt-28 mb-24 max-w-5xl mx-auto" aria-labelledby="regras-titulo">
-                <div className="text-center max-w-2xl mx-auto mb-12">
-                  <h2 id="regras-titulo" className="text-3xl md:text-4xl font-display font-normal text-primary mb-3">
-                    Como funciona a contratação
+              {/* 3. Como funciona */}
+              <section className="max-w-5xl mx-auto mb-24" aria-labelledby="como-funciona">
+                <div className="text-center mb-10">
+                  <h2 id="como-funciona" className="text-3xl md:text-4xl font-display font-normal text-primary">
+                    Como funciona
                   </h2>
-                  <p className="font-body text-sm md:text-base text-muted-foreground font-light leading-relaxed">
-                    Serviços modulares: você escolhe só o que precisa agora.
-                  </p>
                 </div>
+                <ol className="grid md:grid-cols-3 gap-6">
+                  {passos.map((p) => (
+                    <li key={p.n} className="p-6 rounded-2xl bg-white/80 border border-[#443A94]/15 text-left">
+                      <span aria-hidden="true" className="font-display text-4xl text-[#443A94] leading-none">{p.n}</span>
+                      <h3 className="text-xl font-display font-normal text-primary mt-2 mb-1">{p.titulo}</h3>
+                      <p className="font-body text-sm text-muted-foreground font-light leading-relaxed">{p.texto}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
 
-                <div className="grid md:grid-cols-2 gap-6 mb-10">
-                  <div className="p-6 md:p-8 bg-white rounded-2xl border border-[#443A94]/15 shadow-sm text-left">
-                    <h3 className="text-2xl font-display font-normal text-primary mb-2">Contrato mensal</h3>
-                    <p className="font-body text-sm md:text-base text-muted-foreground font-light leading-relaxed">
-                      Vale para os serviços mensais, como a Gestão de Redes Sociais e o acompanhamento da Gestão de Leads: contrato mínimo de 3 meses, com renovação automática.
-                      Para encerrar, avise até 20 dias antes do fim do período.
-                    </p>
-                  </div>
-                  <div className="p-6 md:p-8 bg-white rounded-2xl border border-[#443A94]/15 shadow-sm text-left">
-                    <h3 className="text-2xl font-display font-normal text-primary mb-2">Não cobramos duas vezes</h3>
-                    <p className="font-body text-sm md:text-base text-muted-foreground font-light leading-relaxed">
-                      Se um serviço aparece em mais de um pacote e você já contratou, ele sai da conta.
-                    </p>
-                  </div>
+              {/* 4. Como trabalhamos: único lugar do site com processo e condições gerais */}
+              <section id="como-trabalhamos" className="scroll-mt-28 mb-24 max-w-5xl mx-auto" aria-labelledby="como-trabalhamos-titulo">
+                <div className="text-center max-w-2xl mx-auto mb-12">
+                  <h2 id="como-trabalhamos-titulo" className="text-3xl md:text-4xl font-display font-normal text-primary mb-3">
+                    Como trabalhamos
+                  </h2>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-6">
-                  <div className="p-6 md:p-8 bg-white rounded-2xl border border-[#443A94]/15 shadow-sm text-left">
-                    <h3 className="text-2xl font-display font-normal text-primary mb-4">Nosso processo, em 5 etapas</h3>
+                  <div className="p-6 md:p-8 bg-white rounded-2xl border border-[#443A94]/15 shadow-sm text-left md:row-span-2">
+                    <h3 className="text-2xl font-display font-normal text-primary mb-4">Processo em 5 etapas</h3>
                     <ol className="space-y-3">
                       {etapas.map((e, i) => (
-                        <li key={e.nome} className="flex gap-3 font-body text-sm text-muted-foreground font-light leading-relaxed">
+                        <li key={e.nome} className="flex gap-3 font-body text-sm md:text-base text-muted-foreground font-light leading-relaxed">
                           <span aria-hidden="true" className="font-display text-xl text-[#443A94] leading-none w-5 flex-shrink-0">
                             {i + 1}
                           </span>
@@ -172,35 +182,38 @@ const ServicosPage = () => {
                         </li>
                       ))}
                     </ol>
-                    <Link
-                      to="/processo"
-                      className="inline-flex items-center min-h-[44px] mt-3 font-body font-bold text-sm text-primary underline underline-offset-4"
-                    >
-                      Ver o método completo
-                    </Link>
                   </div>
-                  <div className="p-6 md:p-8 bg-white rounded-2xl border border-[#443A94]/15 shadow-sm text-left">
-                    <h3 className="text-2xl font-display font-normal text-primary mb-4">O que fica de fora</h3>
-                    <ul className="space-y-2 font-body text-sm text-muted-foreground font-light leading-relaxed list-disc pl-5">
+
+                  <Cartao titulo="Só o que você precisa">
+                    Cada proposta é montada sob medida, sem pacote fechado. Se um item já foi feito em outro serviço,
+                    ele não é cobrado de novo.
+                  </Cartao>
+                  <Cartao titulo="Pagamento flexível">
+                    Nos projetos (identidade e site), você paga à vista, com desconto, ou parcelado. A gestão de redes
+                    é mensal.
+                  </Cartao>
+                  <Cartao titulo="Ajustes">Até 2 rodadas de ajuste por peça ou etapa.</Cartao>
+                  <Cartao titulo="Fora do escopo">
+                    <ul className="list-disc pl-5 space-y-1">
                       {foraDoEscopo.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
-                  </div>
+                  </Cartao>
                 </div>
               </section>
 
-              {/* CTA */}
-              <section className="bg-[#443A94] rounded-3xl p-8 md:p-16 text-white text-center shadow-lg relative overflow-hidden max-w-4xl mx-auto" aria-labelledby="servicos-cta">
-                <h2 id="servicos-cta" className="text-2xl md:text-3xl font-display font-normal mb-4">
-                  Pronta pra ocupar seu espaço de vez?
+              {/* 5. CTA final */}
+              <section className="bg-[#443A94] rounded-3xl p-8 md:p-16 text-white text-center shadow-lg max-w-4xl mx-auto" aria-labelledby="servicos-cta">
+                <h2 id="servicos-cta" className="text-3xl md:text-4xl font-display font-normal mb-4">
+                  Vamos conversar?
                 </h2>
-                <p className="font-body text-white/90 text-sm max-w-2xl mx-auto mb-8 leading-relaxed font-light">
-                  Escolha só o que faz sentido agora e peça o seu orçamento.
+                <p className="font-body text-white/90 text-sm md:text-base max-w-2xl mx-auto mb-8 leading-relaxed font-light">
+                  Conte o que você precisa agora e a gente monta uma proposta só com o que faz sentido para você.
                 </p>
                 <Link
                   to="/contato"
-                  className="inline-flex items-center justify-center text-center min-h-[48px] font-body font-bold text-sm bg-white text-[#443A94] hover:bg-[#FA7C9C] hover:text-[#1B1B1B] py-3 px-8 rounded-full transition-colors duration-300"
+                  className="inline-flex items-center justify-center text-center min-h-[48px] font-body font-bold text-sm md:text-base bg-white text-[#443A94] hover:bg-[#FA7C9C] hover:text-[#1B1B1B] py-3 px-10 rounded-full transition-colors duration-300"
                 >
                   Quero um orçamento
                 </Link>

@@ -1,70 +1,79 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { frentes } from "@/data/servicos";
+import { ArrowRight } from "lucide-react";
+import { todosServicos } from "@/data/servicos";
 
 const ServicesSection = () => {
   return (
-    <section id="servicos" className="py-24 md:py-40 scroll-mt-20 border-t border-[#443A94]/5">
+    <section id="servicos" className="py-24 md:py-40 scroll-mt-20 border-t border-[#443A94]/5" aria-labelledby="servicos-home-titulo">
       <div className="section-container max-w-6xl mx-auto px-6 md:px-12">
-        
+
         {/* Section Header */}
-        <div className="max-w-3xl mb-24 text-left md:text-center md:mx-auto">
-          <span className="font-body font-bold text-secondary tracking-widest uppercase text-xs md:text-sm block mb-4">
-            ✦ NOSSAS TRÊS FRENTES
+        <div className="max-w-3xl mb-20 text-left md:text-center md:mx-auto">
+          <span className="font-body font-bold text-[#443A94] tracking-widest uppercase text-xs md:text-sm block mb-4">
+            ✦ NOSSOS SERVIÇOS
           </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-normal text-primary leading-tight">
+          <h2 id="servicos-home-titulo" className="text-3xl sm:text-4xl md:text-5xl font-display font-normal text-primary leading-tight">
             Como ajudamos seu negócio a crescer
           </h2>
           <p className="font-body text-base md:text-lg text-muted-foreground mt-4 leading-relaxed font-light">
-            Marca, presença e gestão. Você escolhe por onde começar.
+            Três serviços, e você leva só o que faz sentido para o seu momento.
           </p>
         </div>
 
-        {/* Frentes */}
-        <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto mb-16">
-          {frentes.map((frente) => {
-            const Icon = frente.icon;
+        {/* Os 3 serviços */}
+        <ul className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto mb-16">
+          {todosServicos.map((sol) => {
+            const Icon = sol.icon;
+            const destaque = !!sol.principal;
             return (
-              <div
-                key={frente.id}
-                className="p-8 rounded-2xl bg-white border border-[#443A94]/10 hover:border-secondary/20 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 text-left flex flex-col gap-4"
-              >
-                <div className="w-10 h-10 rounded-xl bg-secondary/5 flex items-center justify-center w-fit">
-                  <Icon className="w-5 h-5 text-secondary" />
-                </div>
+              <li key={sol.id} className="flex">
+                <article
+                  className={`w-full p-8 rounded-2xl border shadow-sm hover:shadow-md transition-shadow duration-300 text-left flex flex-col gap-4 ${
+                    destaque ? "bg-[#443A94] text-white border-[#443A94]" : "bg-white border-[#443A94]/10"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${destaque ? "bg-white/10" : "bg-secondary/10"}`}>
+                      <Icon aria-hidden="true" className={`w-5 h-5 ${destaque ? "text-[#FBE929]" : "text-[#443A94]"}`} />
+                    </div>
+                    {destaque && (
+                      <span className="font-body text-[11px] font-bold uppercase tracking-widest bg-[#FBE929] text-[#1B1B1B] px-3 py-1.5 rounded-full">
+                        Serviço principal
+                      </span>
+                    )}
+                  </div>
 
-                <h3 className="text-xl font-display font-normal text-primary leading-tight">
-                  {frente.title}
-                </h3>
+                  <h3 className={`text-xl font-display font-normal leading-tight ${destaque ? "text-white" : "text-primary"}`}>
+                    {sol.title}
+                  </h3>
 
-                <p className="font-body text-sm text-muted-foreground leading-relaxed font-light">
-                  {frente.description}
-                </p>
+                  <p className={`font-body text-sm leading-relaxed font-light ${destaque ? "text-white/90" : "text-muted-foreground"}`}>
+                    {sol.short}
+                  </p>
 
-                <ul className="mt-auto pt-2 space-y-1 border-t border-[#443A94]/10">
-                  {frente.servicos.map((s) => (
-                    <li key={s.id}>
-                      <Link
-                        to={s.url}
-                        className="inline-flex items-center min-h-[36px] font-body text-sm font-medium text-primary hover:text-secondary transition-colors"
-                      >
-                        {s.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                  <Link
+                    to={sol.url}
+                    className={`mt-auto inline-flex items-center gap-2 min-h-[44px] font-body font-bold text-sm underline underline-offset-4 ${
+                      destaque ? "text-white hover:text-[#FBE929]" : "text-primary hover:text-[#443A94]"
+                    }`}
+                    aria-label={`Ver detalhes de ${sol.title}`}
+                  >
+                    Ver detalhes <ArrowRight aria-hidden="true" size={16} />
+                  </Link>
+                </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
-        {/* Centered Single Strategic CTA */}
+        {/* CTA */}
         <div className="text-center">
           <Link
             to="/servicos"
-            className="inline-flex items-center justify-center font-body font-bold text-sm bg-primary text-white hover:bg-secondary py-4 px-10 rounded-full transition-all duration-300 shadow-md hover:-translate-y-0.5 min-h-[44px]"
+            className="inline-flex items-center justify-center font-body font-bold text-sm bg-[#443A94] text-white hover:bg-[#2F2770] py-4 px-10 rounded-full transition-colors duration-300 shadow-md min-h-[48px]"
           >
-            Explorar todos os nossos serviços ✦
+            Conhecer os serviços ✦
           </Link>
         </div>
 

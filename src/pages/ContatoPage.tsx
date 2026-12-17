@@ -1,16 +1,24 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ChevronRight, Home, Send, MessageCircle, Mail, MapPin, CheckCircle2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
-import { frentes, servicoPorId } from "@/data/servicos";
+import { todosServicos, servicoPorId, redirecionamentos } from "@/data/servicos";
 
 type Tipo = "orcamento" | "indecisa" | "sugestao";
-type Erros = Partial<Record<"servicos" | "identidade" | "nome" | "email" | "mensagem", string>>;
+type CampoErro = "servicos" | "nome" | "email" | "whatsapp" | "mensagem";
+type Erros = Partial<Record<CampoErro, string>>;
+interface Opcao {
+  id: string;
+  label: string;
+  curto: string; // texto curto, usado no assunto do e-mail
+}
 
 const WEB3FORMS_ACCESS_KEY = "3442021e-af3f-4741-ad1a-4dc00a833ffd";
-const GESTAO_REDES = "gestao-de-redes-sociais";
+const GESTAO = "gestao-de-redes";
+const IDENTIDADE = "identidade-visual";
+const SITES = "sites";
 
 const TIPOS: { id: Tipo; label: string; tag: string }[] = [
   { id: "orcamento", label: "Quero um orçamento", tag: "[Orçamento]" },
@@ -18,11 +26,38 @@ const TIPOS: { id: Tipo; label: string; tag: string }[] = [
   { id: "sugestao", label: "Quero dar uma sugestão", tag: "[Sugestão]" },
 ];
 
-const IDENTIDADE_OPCOES = [
-  { id: "sim", label: "Sim" },
-  { id: "nao", label: "Não" },
-  { id: "nao-sei", label: "Não sei" },
+// Perguntas curtas e opcionais que abrem ao marcar cada serviço
+const GESTAO_IDENTIDADE: Opcao[] = [
+  { id: "sim", label: "Sim", curto: "com identidade" },
+  { id: "nao", label: "Não", curto: "sem identidade" },
+  { id: "nao-sei", label: "Não sei", curto: "identidade: não sei" },
 ];
+const GESTAO_BUSCA: Opcao[] = [
+  { id: "mensal", label: "Que a Lunae cuide das minhas redes todo mês", curto: "gestão mensal" },
+  { id: "teste", label: "Testar por um mês antes de decidir", curto: "mês de teste" },
+  { id: "consultoria", label: "Orientação para eu mesma publicar", curto: "consultoria" },
+  { id: "mensagens", label: "Ajuda com as mensagens e contatos", curto: "mensagens e contatos" },
+];
+const IDENTIDADE_MOMENTO: Opcao[] = [
+  { id: "comecando", label: "Estou começando e preciso de uma marca", curto: "começando" },
+  { id: "tem-marca", label: "Já tenho marca e preciso de templates ou peças", curto: "já tem marca" },
+  { id: "materiais", label: "Preciso de materiais gráficos ou ilustrações", curto: "materiais ou ilustrações" },
+];
+const SITES_TEM: Opcao[] = [
+  { id: "criar", label: "Não, quero criar um", curto: "do zero" },
+  { id: "melhorar", label: "Sim, quero melhorar o que tenho", curto: "melhoria" },
+  { id: "portfolio", label: "Quero um portfólio", curto: "portfólio" },
+];
+const CONTATO: Opcao[] = [
+  { id: "whatsapp", label: "WhatsApp", curto: "WhatsApp" },
+  { id: "email", label: "E-mail", curto: "e-mail" },
+];
+
+const NOME_NO_ASSUNTO: Record<string, string> = {
+  [GESTAO]: "Gestão de Redes",
+  [IDENTIDADE]: "Identidade Visual",
+  [SITES]: "Sites",
+};
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -38,53 +73,101 @@ const MensagemErro = ({ id, texto }: { id: string; texto?: string }) =>
     </p>
   ) : null;
 
+// Grupo de opções (rádio ou caixas) dentro de <fieldset>, com <legend> visível
+const Grupo = ({
+  legenda,
+  opcional = true,
+  nome,
+  tipo,
+  opcoes,
+  marcadas,
+  onChange,
+  idPrefixo,
+}: {
+  legenda: string;
+  opcional?: boolean;
+  nome: string;
+  tipo: "radio" | "checkbox";
+  opcoes: Opcao[];
+  marcadas: string[];
+  onChange: (id: string) => void;
+  idPrefixo: string;
+}) => (
+  <fieldset className="mt-3">
+    <legend className="font-body text-sm font-semibold text-primary mb-1">
+      {legenda} {opcional && <span className="font-light text-muted-foreground">(opcional)</span>}
+    </legend>
+    <div className="space-y-0.5">
+      {opcoes.map((o) => (
+        <label key={o.id} className="flex items-center gap-3 min-h-[44px] cursor-pointer font-body text-sm text-primary">
+          <input
+            id={`${idPrefixo}-${o.id}`}
+            type={tipo}
+            name={nome}
+            value={o.id}
+            checked={marcadas.includes(o.id)}
+            onChange={() => onChange(o.id)}
+            className="h-5 w-5 accent-[#443A94] flex-shrink-0"
+          />
+          {o.label}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+);
+
 const ContatoPage = () => {
   const [searchParams] = useSearchParams();
 
-  // Pré-seleciona o serviço que vier da URL (?servico=identidade-visual)
+  // Pré-marca o serviço e o caminho que vierem da URL: ?servico=sites&caminho=melhoria
   const [servicos, setServicos] = useState<string[]>(() =>
     (searchParams.get("servico") ?? "")
       .split(",")
       .map((s) => s.trim())
-      .filter((s) => !!servicoPorId(s))
+      .map((s) => redirecionamentos[s] ?? s)
+      .filter((s, i, todos) => !!servicoPorId(s) && todos.indexOf(s) === i)
   );
+  const caminhoDaUrl = searchParams.get("caminho");
+  const [sitesTem, setSitesTem] = useState<string>(() =>
+    caminhoDaUrl === "do-zero" ? "criar" : caminhoDaUrl === "melhoria" ? "melhorar" : ""
+  );
+  const [gestaoIdentidade, setGestaoIdentidade] = useState("");
+  const [gestaoBusca, setGestaoBusca] = useState<string[]>([]);
+  const [identidadeMomento, setIdentidadeMomento] = useState("");
+
   const [tipo, setTipo] = useState<Tipo>("orcamento");
-  const [identidade, setIdentidade] = useState("");
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
+  const [preferencia, setPreferencia] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [erros, setErros] = useState<Erros>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [enviadoComo, setEnviadoComo] = useState<Tipo | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [anuncio, setAnuncio] = useState("");
-  const confirmacaoRef = React.useRef<HTMLDivElement>(null);
+  const confirmacaoRef = useRef<HTMLDivElement>(null);
 
-  const mostraServicos = tipo === "orcamento";
-  const mostraIdentidade = mostraServicos && servicos.includes(GESTAO_REDES);
+  const orcamento = tipo === "orcamento";
+  const indecisa = tipo === "indecisa";
   const sugestao = tipo === "sugestao";
 
-  // Valida só os campos que estão visíveis no tipo de contato atual
-  const validar = (v = { servicos, identidade, nome, email, mensagem }): Erros => {
+  const validar = (): Erros => {
     const e: Erros = {};
-    if (tipo === "orcamento" && v.servicos.length === 0) e.servicos = "Marque pelo menos um serviço.";
-    if (tipo === "orcamento" && v.servicos.includes(GESTAO_REDES) && !v.identidade)
-      e.identidade = "Escolha uma opção: sim, não ou não sei.";
-    if (!sugestao && !v.nome.trim()) e.nome = "Informe seu nome.";
-    if (!sugestao && !v.email.trim()) e.email = "Informe um e-mail válido, como nome@email.com.";
-    else if (v.email.trim() && !EMAIL_VALIDO.test(v.email.trim()))
-      e.email = "Informe um e-mail válido, como nome@email.com.";
-    if (!v.mensagem.trim())
+    if (orcamento && servicos.length === 0) e.servicos = "Marque pelo menos um serviço.";
+    if (!sugestao && !nome.trim()) e.nome = "Informe seu nome.";
+    if (!sugestao && !email.trim()) e.email = "Informe um e-mail válido, como nome@email.com.";
+    else if (email.trim() && !EMAIL_VALIDO.test(email.trim())) e.email = "Informe um e-mail válido, como nome@email.com.";
+    if (!sugestao && preferencia === "whatsapp" && !whatsapp.trim())
+      e.whatsapp = "Informe seu WhatsApp para falarmos por lá, ou escolha e-mail.";
+    if ((indecisa || sugestao) && !mensagem.trim())
       e.mensagem = sugestao
         ? "Escreva a sua sugestão."
-        : tipo === "indecisa"
-        ? "Conte um pouco sobre o seu negócio e o que você precisa agora."
-        : "Conte um pouco sobre a sua marca e o que você precisa.";
+        : "Conte um pouco sobre o seu negócio e o que você precisa agora.";
     return e;
   };
 
-  const validarCampo = (campo: keyof Erros) => {
+  const validarCampo = (campo: CampoErro) => {
     const todos = validar();
     setErros((prev) => ({ ...prev, [campo]: todos[campo] }));
   };
@@ -103,27 +186,36 @@ const ContatoPage = () => {
   };
 
   const alternarServico = (id: string) => {
-    const proximos = servicos.includes(id) ? servicos.filter((s) => s !== id) : [...servicos, id];
-    setServicos(proximos);
-    if (id === GESTAO_REDES) {
-      setAnuncio(
-        proximos.includes(id) ? "Nova pergunta exibida: você já tem identidade visual?" : "Pergunta sobre identidade visual ocultada."
-      );
-      if (!proximos.includes(id)) setIdentidade("");
-    }
-    if (erros.servicos && proximos.length > 0) setErros((prev) => ({ ...prev, servicos: undefined }));
+    const marcando = !servicos.includes(id);
+    setServicos(marcando ? [...servicos, id] : servicos.filter((s) => s !== id));
+    const titulo = servicoPorId(id)?.title ?? "";
+    setAnuncio(marcando ? `Perguntas sobre ${titulo} exibidas logo abaixo.` : `Perguntas sobre ${titulo} ocultadas.`);
+    if (erros.servicos && marcando) setErros((prev) => ({ ...prev, servicos: undefined }));
   };
 
+  const alternarBusca = (id: string) =>
+    setGestaoBusca((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
   const focarPrimeiroErro = (e: Erros) => {
-    const ordem: [keyof Erros, string][] = [
-      ["servicos", "servico-primeiro"],
-      ["identidade", "identidade-sim"],
+    const ordem: [CampoErro, string][] = [
+      ["servicos", `servico-${todosServicos[0].id}`],
       ["nome", "name-input"],
       ["email", "email-input"],
+      ["whatsapp", "phone-input"],
       ["mensagem", "message-input"],
     ];
     const primeiro = ordem.find(([campo]) => e[campo]);
     if (primeiro) document.getElementById(primeiro[1])?.focus();
+  };
+
+  // Resumo das respostas de cada serviço marcado, usado no assunto e no corpo do e-mail
+  const resumoDoServico = (id: string): string[] => {
+    const curto = (lista: Opcao[], ids: string[]) =>
+      ids.map((i) => lista.find((o) => o.id === i)?.curto).filter(Boolean) as string[];
+    if (id === GESTAO) return [...curto(GESTAO_IDENTIDADE, gestaoIdentidade ? [gestaoIdentidade] : []), ...curto(GESTAO_BUSCA, gestaoBusca)];
+    if (id === IDENTIDADE) return curto(IDENTIDADE_MOMENTO, identidadeMomento ? [identidadeMomento] : []);
+    if (id === SITES) return curto(SITES_TEM, sitesTem ? [sitesTem] : []);
+    return [];
   };
 
   const handleSubmit = async (ev: React.FormEvent) => {
@@ -139,7 +231,14 @@ const ContatoPage = () => {
 
     setIsSubmitting(true);
     const tag = TIPOS.find((t) => t.id === tipo)!.tag;
-    const titulos = mostraServicos ? servicos.map((id) => servicoPorId(id)?.title).filter(Boolean) : [];
+    // Sempre na ordem da página: Gestão, Identidade, Sites
+    const marcados = orcamento ? todosServicos.filter((s) => servicos.includes(s.id)).map((s) => s.id) : [];
+    const assuntoServicos = marcados
+      .map((id) => {
+        const partes = resumoDoServico(id);
+        return `${NOME_NO_ASSUNTO[id]}${partes.length ? ` (${partes.join(", ")})` : ""}`;
+      })
+      .join(" + ");
 
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -147,30 +246,49 @@ const ContatoPage = () => {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
-          subject: `${tag} Novo contato pelo site: ${nome.trim() || "sem nome"}${titulos.length ? " | " + titulos.join(", ") : ""}`,
+          subject: `${tag}${assuntoServicos ? " " + assuntoServicos : ""} | ${nome.trim() || "sem nome"}`,
           from_name: nome.trim() || "Visitante do site",
           name: nome.trim(),
           ...(email.trim() ? { email: email.trim() } : {}),
           whatsapp: sugestao ? "" : whatsapp,
           tipo_de_contato: tag,
-          servicos_de_interesse: titulos.length ? titulos.join(", ") : "Não se aplica",
-          ...(mostraIdentidade
-            ? { tem_identidade_visual: IDENTIDADE_OPCOES.find((o) => o.id === identidade)?.label ?? "" }
+          servicos_de_interesse: marcados.length
+            ? marcados.map((id) => servicoPorId(id)?.title).join(", ")
+            : "Não se aplica",
+          ...(marcados.includes(GESTAO)
+            ? {
+                gestao_de_redes_tem_identidade_visual:
+                  GESTAO_IDENTIDADE.find((o) => o.id === gestaoIdentidade)?.label ?? "Não respondeu",
+                gestao_de_redes_o_que_procura: gestaoBusca.length
+                  ? GESTAO_BUSCA.filter((o) => gestaoBusca.includes(o.id)).map((o) => o.label).join("; ")
+                  : "Não respondeu",
+              }
             : {}),
-          mensagem,
+          ...(marcados.includes(IDENTIDADE)
+            ? { identidade_visual_momento: IDENTIDADE_MOMENTO.find((o) => o.id === identidadeMomento)?.label ?? "Não respondeu" }
+            : {}),
+          ...(marcados.includes(SITES)
+            ? { sites_ja_tem_site: SITES_TEM.find((o) => o.id === sitesTem)?.label ?? "Não respondeu" }
+            : {}),
+          preferencia_de_contato: CONTATO.find((o) => o.id === preferencia)?.label ?? "Não informou",
+          mensagem: mensagem || "(sem mensagem)",
         }),
       });
 
       const result = await response.json();
 
       if (result.success) {
-        setIsSuccess(true);
+        setEnviadoComo(tipo);
         setNome("");
         setEmail("");
         setWhatsapp("");
+        setPreferencia("");
         setMensagem("");
         setServicos([]);
-        setIdentidade("");
+        setGestaoIdentidade("");
+        setGestaoBusca([]);
+        setIdentidadeMomento("");
+        setSitesTem("");
         setTimeout(() => confirmacaoRef.current?.focus(), 50);
       } else {
         setErrorMessage("Não foi possível enviar sua mensagem. Tente novamente ou fale pelo WhatsApp.");
@@ -200,9 +318,7 @@ const ContatoPage = () => {
   const rotuloEmail = sugestao ? "E-mail (opcional)" : "E-mail (obrigatório)";
   const rotuloMensagem = sugestao
     ? "Sua sugestão (obrigatório)"
-    : tipo === "indecisa"
-    ? "Conte um pouco sobre o seu negócio e o que você precisa agora (obrigatório)"
-    : "Mensagem (obrigatório)";
+    : `Conte um pouco sobre o seu negócio e o que você precisa agora (${indecisa ? "obrigatório" : "opcional"})`;
 
   return (
     <>
@@ -248,7 +364,7 @@ const ContatoPage = () => {
                 <section className="lg:col-span-7 bg-white/80 backdrop-blur-sm p-6 sm:p-8 md:p-10 rounded-3xl border border-[#443A94]/15 shadow-sm" aria-labelledby="form-titulo">
                   <h2 id="form-titulo" className="text-2xl font-display font-normal text-primary mb-6">Envie uma mensagem</h2>
 
-                  {isSuccess ? (
+                  {enviadoComo ? (
                     <div
                       ref={confirmacaoRef}
                       tabIndex={-1}
@@ -258,14 +374,17 @@ const ContatoPage = () => {
                       <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center mx-auto">
                         <CheckCircle2 aria-hidden="true" className="w-6 h-6 text-[#443A94]" />
                       </div>
-                      <h3 className="text-xl font-display font-normal text-primary">Recebemos sua mensagem!</h3>
+                      <h3 className="text-xl font-display font-normal text-primary">
+                        {enviadoComo === "sugestao" ? "Recebemos sua sugestão!" : "Recebemos sua mensagem!"}
+                      </h3>
                       <p className="font-body text-sm text-muted-foreground leading-relaxed">
-                        Respondemos em até 24 horas úteis. A gente lê tudo com atenção e responde pelo e-mail ou
-                        WhatsApp que você informou.
+                        {enviadoComo === "sugestao"
+                          ? "Obrigada por ajudar a Lunae a ficar melhor. A sua sugestão chega direto para a nossa equipe."
+                          : "Respondemos em até 24 horas úteis. Vamos montar uma proposta só com o que você precisa."}
                       </p>
                       <button
                         type="button"
-                        onClick={() => setIsSuccess(false)}
+                        onClick={() => setEnviadoComo(null)}
                         className="font-body font-bold text-sm text-primary underline underline-offset-4 min-h-[44px]"
                       >
                         Enviar outra mensagem
@@ -303,69 +422,84 @@ const ContatoPage = () => {
                       </fieldset>
 
                       {/* Serviços (só em orçamento) */}
-                      {mostraServicos && (
+                      {orcamento && (
                         <fieldset aria-describedby={erros.servicos ? "erro-servicos" : undefined}>
                           <legend className="font-display font-normal text-xl text-primary mb-1">
                             Quais serviços te interessam?
                           </legend>
-                          <p className="font-body text-sm text-muted-foreground mb-4">
-                            Obrigatório. Pode marcar mais de um.
-                          </p>
-                          <div className="space-y-5">
-                            {frentes.map((frente, fi) => (
-                              <fieldset key={frente.id}>
-                                <legend className="font-body text-xs font-bold uppercase tracking-widest text-[#443A94] mb-1">
-                                  {frente.title}
-                                </legend>
-                                <div className="grid sm:grid-cols-2 gap-x-4">
-                                  {frente.servicos.map((s, si) => (
-                                    <label key={s.id} className="flex items-center gap-3 min-h-[44px] cursor-pointer font-body text-sm text-primary">
-                                      <input
-                                        id={fi === 0 && si === 0 ? "servico-primeiro" : undefined}
-                                        type="checkbox"
-                                        name="servicos"
-                                        value={s.id}
-                                        checked={servicos.includes(s.id)}
-                                        onChange={() => alternarServico(s.id)}
-                                        className="h-5 w-5 accent-[#443A94]"
-                                      />
-                                      {s.title}
-                                    </label>
-                                  ))}
-                                </div>
-                              </fieldset>
-                            ))}
-                          </div>
-                          <MensagemErro id="erro-servicos" texto={erros.servicos} />
-                        </fieldset>
-                      )}
+                          <p className="font-body text-sm text-muted-foreground mb-3">Obrigatório. Pode marcar mais de um.</p>
+                          <ul className="space-y-1">
+                            {todosServicos.map((s) => {
+                              const marcado = servicos.includes(s.id);
+                              return (
+                                <li key={s.id}>
+                                  <label className="flex items-center gap-3 min-h-[44px] cursor-pointer font-body text-sm font-semibold text-primary">
+                                    <input
+                                      id={`servico-${s.id}`}
+                                      type="checkbox"
+                                      name="servicos"
+                                      value={s.id}
+                                      checked={marcado}
+                                      onChange={() => alternarServico(s.id)}
+                                      className="h-5 w-5 accent-[#443A94] flex-shrink-0"
+                                    />
+                                    {s.title}
+                                  </label>
 
-                      {/* Identidade visual (só se marcar Gestão de Redes Sociais) */}
-                      {mostraIdentidade && (
-                        <fieldset aria-describedby={erros.identidade ? "erro-identidade" : undefined}>
-                          <legend className="font-display font-normal text-xl text-primary mb-2">
-                            Você já tem identidade visual? <span className="font-body text-sm font-light text-muted-foreground">(obrigatório)</span>
-                          </legend>
-                          <div className="flex flex-wrap gap-x-6">
-                            {IDENTIDADE_OPCOES.map((o) => (
-                              <label key={o.id} className="flex items-center gap-3 min-h-[44px] cursor-pointer font-body text-sm text-primary">
-                                <input
-                                  id={`identidade-${o.id}`}
-                                  type="radio"
-                                  name="identidade"
-                                  value={o.id}
-                                  checked={identidade === o.id}
-                                  onChange={() => {
-                                    setIdentidade(o.id);
-                                    setErros((prev) => ({ ...prev, identidade: undefined }));
-                                  }}
-                                  className="h-5 w-5 accent-[#443A94]"
-                                />
-                                {o.label}
-                              </label>
-                            ))}
-                          </div>
-                          <MensagemErro id="erro-identidade" texto={erros.identidade} />
+                                  {/* Perguntas do serviço: aparecem só quando ele está marcado */}
+                                  {marcado && s.id === GESTAO && (
+                                    <div className="ml-8 mb-4 pl-4 border-l-2 border-[#443A94]/20">
+                                      <Grupo
+                                        legenda="Você já tem identidade visual?"
+                                        nome="gestao-identidade"
+                                        tipo="radio"
+                                        opcoes={GESTAO_IDENTIDADE}
+                                        marcadas={gestaoIdentidade ? [gestaoIdentidade] : []}
+                                        onChange={setGestaoIdentidade}
+                                        idPrefixo="gestao-identidade"
+                                      />
+                                      <Grupo
+                                        legenda="O que você procura?"
+                                        nome="gestao-busca"
+                                        tipo="checkbox"
+                                        opcoes={GESTAO_BUSCA}
+                                        marcadas={gestaoBusca}
+                                        onChange={alternarBusca}
+                                        idPrefixo="gestao-busca"
+                                      />
+                                    </div>
+                                  )}
+                                  {marcado && s.id === IDENTIDADE && (
+                                    <div className="ml-8 mb-4 pl-4 border-l-2 border-[#443A94]/20">
+                                      <Grupo
+                                        legenda="Em que momento você está?"
+                                        nome="identidade-momento"
+                                        tipo="radio"
+                                        opcoes={IDENTIDADE_MOMENTO}
+                                        marcadas={identidadeMomento ? [identidadeMomento] : []}
+                                        onChange={setIdentidadeMomento}
+                                        idPrefixo="identidade-momento"
+                                      />
+                                    </div>
+                                  )}
+                                  {marcado && s.id === SITES && (
+                                    <div className="ml-8 mb-4 pl-4 border-l-2 border-[#443A94]/20">
+                                      <Grupo
+                                        legenda="Você já tem site?"
+                                        nome="sites-tem"
+                                        tipo="radio"
+                                        opcoes={SITES_TEM}
+                                        marcadas={sitesTem ? [sitesTem] : []}
+                                        onChange={setSitesTem}
+                                        idPrefixo="sites-tem"
+                                      />
+                                    </div>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          <MensagemErro id="erro-servicos" texto={erros.servicos} />
                         </fieldset>
                       )}
 
@@ -421,20 +555,50 @@ const ContatoPage = () => {
                                 autoComplete="tel"
                                 value={whatsapp}
                                 onChange={(e) => setWhatsapp(e.target.value)}
+                                onBlur={() => validarCampo("whatsapp")}
+                                aria-invalid={!!erros.whatsapp}
+                                aria-describedby={erros.whatsapp ? "erro-whatsapp" : undefined}
                                 placeholder="(00) 00000-0000"
-                                className={inputClasse()}
+                                className={inputClasse(erros.whatsapp)}
                               />
+                              <MensagemErro id="erro-whatsapp" texto={erros.whatsapp} />
                             </div>
                           )}
                         </div>
+
+                        {!sugestao && (
+                          <fieldset>
+                            <legend className="font-body text-sm font-semibold text-primary mb-1">
+                              Como prefere que a gente fale com você?{" "}
+                              <span className="font-light text-muted-foreground">(opcional)</span>
+                            </legend>
+                            <div className="flex flex-wrap gap-x-6">
+                              {CONTATO.map((o) => (
+                                <label key={o.id} className="flex items-center gap-3 min-h-[44px] cursor-pointer font-body text-sm text-primary">
+                                  <input
+                                    type="radio"
+                                    name="preferencia"
+                                    value={o.id}
+                                    checked={preferencia === o.id}
+                                    onChange={() => setPreferencia(o.id)}
+                                    className="h-5 w-5 accent-[#443A94]"
+                                  />
+                                  {o.label}
+                                </label>
+                              ))}
+                            </div>
+                          </fieldset>
+                        )}
 
                         <div className="space-y-1.5">
                           <label htmlFor="message-input" className="font-body text-sm font-semibold text-primary block">
                             {rotuloMensagem}
                           </label>
-                          {sugestao && (
-                            <p id="ajuda-sugestao" className="font-body text-sm text-muted-foreground">
-                              Pode ser sobre nossos serviços, o site ou algo que você gostaria de ver por aqui.
+                          {(sugestao || indecisa) && (
+                            <p id="ajuda-mensagem" className="font-body text-sm text-muted-foreground">
+                              {sugestao
+                                ? "Pode ser sobre nossos serviços, o site ou algo que você gostaria de ver por aqui."
+                                : "A gente te ajuda a entender o melhor caminho."}
                             </p>
                           )}
                           <textarea
@@ -444,7 +608,11 @@ const ContatoPage = () => {
                             onChange={(e) => setMensagem(e.target.value)}
                             onBlur={() => validarCampo("mensagem")}
                             aria-invalid={!!erros.mensagem}
-                            aria-describedby={[sugestao ? "ajuda-sugestao" : "", erros.mensagem ? "erro-mensagem" : ""].filter(Boolean).join(" ") || undefined}
+                            aria-describedby={
+                              [sugestao || indecisa ? "ajuda-mensagem" : "", erros.mensagem ? "erro-mensagem" : ""]
+                                .filter(Boolean)
+                                .join(" ") || undefined
+                            }
                             className={`${inputClasse(erros.mensagem)} resize-y`}
                           />
                           <MensagemErro id="erro-mensagem" texto={erros.mensagem} />

@@ -45,7 +45,7 @@ const AboutSection = () => {
         {/* Intro Grid */}
         <div className="grid lg:grid-cols-12 gap-12 md:gap-24 items-start mb-24">
           <div className="lg:col-span-5 text-left">
-            <span className="font-body font-bold text-secondary tracking-widest uppercase text-xs md:text-sm block mb-4">
+            <span className="font-body font-bold text-[#443A94] tracking-widest uppercase text-xs md:text-sm block mb-4">
               ✦ QUEM SOMOS
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-normal text-primary leading-tight">
@@ -104,7 +104,7 @@ const AboutSection = () => {
               <h3 className="text-2xl font-display font-normal text-primary mt-4">
                 {member.name}
               </h3>
-              <p className="font-body text-xs font-semibold text-secondary tracking-wider uppercase mt-1">
+              <p className="font-body text-xs font-semibold text-[#443A94] tracking-wider uppercase mt-1">
                 {member.role}
               </p>
               <p className="font-body text-sm text-muted-foreground leading-relaxed mt-3 max-w-sm font-light">

@@ -22,7 +22,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="font-body font-bold text-secondary tracking-widest uppercase text-xs md:text-sm"
+            className="font-body font-bold text-[#443A94] tracking-widest uppercase text-xs md:text-sm"
           >
             ✦ ESTÚDIO CRIATIVO LUNAE
           </motion.span>

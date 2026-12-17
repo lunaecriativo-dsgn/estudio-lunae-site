@@ -1,5 +1,6 @@
 // Fonte única das Dúvidas: usada pela página /faq e pelas páginas de serviço.
-// Respostas de até 3 frases, no tom Lunae. O site não mostra valores, descontos nem parcelamento.
+// Respostas de até 3 frases, no tom Lunae. O site não mostra valores: eles vêm no orçamento.
+// As condições gerais ficam em /servicos#como-trabalhamos.
 
 export interface FaqAba {
   id: string;
@@ -8,25 +9,26 @@ export interface FaqAba {
 
 export const faqAbas: FaqAba[] = [
   { id: "geral", label: "Geral" },
-  { id: "contrato", label: "Contrato e escopo" },
-  { id: "identidade-visual", label: "Identidade Visual" },
-  { id: "instagram-estrategico", label: "Instagram Estratégico" },
-  { id: "site", label: "Site" },
-  { id: "portfolio", label: "Portfólio" },
-  { id: "complementos-ilustrados", label: "Complementos Ilustrados" },
-  { id: "materiais-graficos", label: "Materiais Gráficos" },
+  { id: "pagamento", label: "Pagamento e contrato" },
   { id: "gestao-de-redes", label: "Gestão de Redes Sociais" },
-  { id: "gestao-de-leads", label: "Gestão de Leads" },
+  { id: "identidade-visual", label: "Identidade Visual" },
+  { id: "sites", label: "Criação de Sites" },
 ];
 
 export const ABA_PADRAO = "geral";
 
-// Endereços antigos (/faq#categoria) continuam funcionando
+// Endereços antigos (/faq?servico=... ou /faq#...) continuam funcionando
 export const abaAntiga: Record<string, string> = {
   gerais: "geral",
-  pagamento: "contrato",
-  "presenca-digital": "site",
+  contrato: "pagamento",
+  site: "sites",
+  "presenca-digital": "sites",
+  portfolio: "sites",
   "gestao-de-redes-sociais": "gestao-de-redes",
+  "instagram-estrategico": "gestao-de-redes",
+  "gestao-de-leads": "gestao-de-redes",
+  "complementos-ilustrados": "identidade-visual",
+  "materiais-graficos": "identidade-visual",
 };
 
 export interface Faq {
@@ -44,7 +46,7 @@ export const faqs: Faq[] = [
     servico: "geral",
     pergunta: "Ainda não tenho marca, vocês ajudam desde o começo?",
     resposta:
-      "Sim, esse é um dos nossos pontos de partida mais comuns. Você não precisa chegar com nada pronto: a gente entende a sua essência e constrói a identidade e a presença digital com você, passo a passo.",
+      "Sim, esse é um dos nossos pontos de partida mais comuns. Você não precisa chegar com nada pronto: a gente entende a sua essência e constrói a identidade com você, passo a passo.",
     link: { to: "/servicos/identidade-visual", rotulo: "Ver Identidade Visual" },
   },
   {
@@ -52,15 +54,15 @@ export const faqs: Faq[] = [
     servico: "geral",
     pergunta: "Preciso contratar tudo de uma vez?",
     resposta:
-      "Não. Todos os serviços são modulares: você escolhe só o que precisa agora. Dá pra começar por um e somar outros quando fizer sentido.",
-    link: { to: "/servicos", rotulo: "Ver todos os serviços" },
+      "Não. Você leva só o que faz sentido para o seu momento: um, dois ou os três serviços. Cada proposta é montada sob medida, sem pacote fechado.",
+    link: { to: "/servicos", rotulo: "Ver os serviços" },
   },
   {
     id: "qual-servico-ideal",
     servico: "geral",
     pergunta: "Como sei qual serviço é ideal para mim?",
     resposta:
-      "No formulário, escolha “Ainda não sei qual serviço escolher” e conte um pouco sobre o seu negócio. A gente conversa com você e indica por onde começar.",
+      "No formulário, escolha “Ainda não sei qual serviço escolher” e conte um pouco sobre o seu negócio. A gente te ajuda a entender o melhor caminho.",
     link: { to: "/contato", rotulo: "Ir para o formulário" },
   },
   {
@@ -77,236 +79,108 @@ export const faqs: Faq[] = [
     resposta: "Sem problema! Explicamos tudo em linguagem simples, sem jargão, e te guiamos em cada etapa.",
   },
 
-  // ---------- Contrato e escopo
+  // ---------- Pagamento e contrato
   {
-    id: "como-cancelar-mensal",
-    servico: "contrato",
-    pergunta: "Como cancelo um serviço mensal?",
+    id: "como-funciona-orcamento",
+    servico: "pagamento",
+    pergunta: "Como funciona o orçamento?",
     resposta:
-      "Avise até 20 dias antes do fim do período contratado. Sem aviso, o contrato renova automaticamente. O período mínimo é de 3 meses.",
+      "Depois do seu contato, a gente conversa e monta uma proposta só com o que você precisa. Os valores aparecem nessa proposta, que enviamos para você.",
+    link: { to: "/servicos#como-trabalhamos", rotulo: "Veja como trabalhamos" },
   },
   {
-    id: "servico-repetido-em-pacotes",
-    servico: "contrato",
-    pergunta: "Se eu já contratei um serviço, pago de novo em outro pacote?",
+    id: "formas-de-pagamento",
+    servico: "pagamento",
+    pergunta: "Quais são as formas de pagamento?",
     resposta:
-      "Não. Se um serviço aparece em mais de um pacote e você já contratou, ele sai da conta. Por exemplo, os templates para Instagram aparecem na Identidade Visual e no Instagram Estratégico, e entram uma vez só.",
+      "Nos projetos, como identidade visual e site, você paga à vista, com desconto, ou parcelado. A gestão de redes sociais é mensal.",
   },
   {
-    id: "custos-nao-inclusos",
-    servico: "contrato",
-    pergunta: "O que não está incluso?",
+    id: "servico-repetido",
+    servico: "pagamento",
+    pergunta: "Se um item já foi feito em outro serviço, pago de novo?",
     resposta:
-      "Lojas virtuais e sistemas, tráfego pago e anúncios, captação presencial de foto e vídeo, impressão gráfica e custos de domínio, hospedagem e ferramentas de terceiros. Os custos de terceiros e a impressão ficam com você, pagos direto a cada fornecedor.",
+      "Não. Se um item já foi feito em outro serviço, ele não é cobrado de novo. Cada proposta é montada só com o que você precisa.",
   },
   {
     id: "rodadas-de-ajuste",
-    servico: "contrato",
+    servico: "pagamento",
     pergunta: "Quantas rodadas de ajuste eu tenho?",
+    resposta: "Até 2 rodadas de ajuste por peça ou etapa.",
+  },
+  {
+    id: "custos-nao-inclusos",
+    servico: "pagamento",
+    pergunta: "O que não está incluso?",
     resposta:
-      "Até 2 rodadas na identidade, no protótipo do site, nos templates, nas ilustrações e nos materiais gráficos. Na Gestão de Redes Sociais, 1 rodada por post.",
+      "Lojas virtuais e sistemas, tráfego pago e anúncios, captação presencial de foto e vídeo, impressão gráfica e custos de terceiros, como domínio, hospedagem e ferramentas pagas. Esses custos ficam com você, pagos direto a cada fornecedor.",
   },
-
-  // ---------- Identidade Visual
   {
-    id: "cria-apenas-logotipo",
-    servico: "identidade-visual",
-    pergunta: "Vocês criam só o logotipo?",
+    // TODO: regra herdada do catálogo anterior (contrato mínimo de 3 meses). O texto de atualização
+    // não a menciona. Confirmar com a Luiza se continua valendo.
+    id: "gestao-quanto-tempo",
+    servico: "pagamento",
+    pergunta: "Por quanto tempo preciso ficar na gestão mensal?",
     resposta:
-      "Você escolhe: só o logo ou o pacote que fizer sentido. O pacote completo reúne estudo de cores e tipografia, logotipo, elementos gráficos, manual da marca e templates.",
-    link: { to: "/servicos/identidade-visual", rotulo: "Ver Identidade Visual" },
-  },
-  {
-    id: "editar-materiais",
-    servico: "identidade-visual",
-    pergunta: "Vou conseguir editar os materiais?",
-    resposta:
-      "Sim. O manual da marca e os templates chegam em arquivos editáveis, pra você usar tudo sozinha. O logotipo vem pronto, com as variações para perfil, impressos e assinatura.",
-  },
-  {
-    id: "nao-gostei-da-proposta",
-    servico: "identidade-visual",
-    pergunta: "E se eu não gostar da primeira proposta?",
-    resposta:
-      "Por isso criamos até 2 propostas de logo e refinamos a versão que você escolher. Você também tem até 2 rodadas de ajuste na identidade.",
-  },
-  {
-    id: "submarca",
-    servico: "identidade-visual",
-    pergunta: "Já tenho marca e preciso de uma submarca, vocês fazem?",
-    resposta:
-      "Fazemos. Em Extensões da marca, criamos um logo derivado da marca principal, para linha de produto, unidade ou evento, e pacotes de 5 templates novos dentro da identidade que você já tem.",
-    link: { to: "/servicos/identidade-visual", rotulo: "Ver Identidade Visual" },
-  },
-
-  // ---------- Instagram Estratégico
-  {
-    id: "voces-postam-por-mim",
-    servico: "instagram-estrategico",
-    pergunta: "Vocês postam por mim?",
-    resposta:
-      "Não nesse serviço: aqui a gente organiza o perfil e entrega as ferramentas, e você publica. Se quiser que a Lunae planeje, crie e publique, veja a Gestão de Redes Sociais.",
-    link: { to: "/servicos/gestao-de-redes-sociais", rotulo: "Ver Gestão de Redes Sociais" },
-  },
-  {
-    id: "como-funciona-calendario",
-    servico: "instagram-estrategico",
-    pergunta: "O que vem no calendário de conteúdo?",
-    resposta:
-      "São 12 conteúdos planejados no mês, cerca de 3 por semana. Cada um vem com tema, legenda-base e chamada para ação (CTA), e a gente indica o template que combina com cada post.",
-  },
-  {
-    id: "contratar-apenas-templates",
-    servico: "instagram-estrategico",
-    pergunta: "Posso contratar apenas os templates?",
-    resposta:
-      "Sim, mas eles funcionam melhor com a sua identidade visual já pronta. É o que garante consistência nos seus posts.",
-  },
-
-  // ---------- Site
-  {
-    id: "site-celular",
-    servico: "site",
-    pergunta: "O site funciona no celular?",
-    resposta:
-      "Sim. Todo site é responsivo: funciona no computador e no celular, com leitura fácil e botão de WhatsApp sempre à mão.",
-  },
-  {
-    id: "desenvolvem-sistemas-complexos",
-    servico: "site",
-    pergunta: "Vocês fazem loja virtual ou sistema?",
-    resposta: "Não. Fazemos sites institucionais e landing pages. Lojas virtuais e sistemas ficam fora do nosso escopo.",
-  },
-  {
-    id: "dominio-e-hospedagem",
-    servico: "site",
-    pergunta: "Domínio e hospedagem estão inclusos?",
-    resposta:
-      "A gente orienta e faz a configuração inicial, e tudo fica registrado no seu nome. Os custos de domínio, hospedagem e ferramentas de terceiros não estão inclusos e são pagos por você, direto ao serviço.",
-  },
-  {
-    id: "contratar-apenas-site",
-    servico: "site",
-    pergunta: "Já tenho identidade visual, posso contratar só o site?",
-    resposta:
-      "Pode. A gente aplica as suas cores e fontes, e você contrata só os itens do site. Se precisar de identidade visual e elementos gráficos, eles entram de forma modular.",
-  },
-  {
-    id: "suporte-depois-do-site",
-    servico: "site",
-    pergunta: "O site tem suporte depois de pronto?",
-    resposta: "Sim. Você conta com 3 meses de suporte e pequenos ajustes depois da entrega.",
-  },
-
-  // ---------- Portfólio
-  {
-    id: "portfolio-documento-ou-site",
-    servico: "portfolio",
-    pergunta: "Qual a diferença entre portfólio em documento e em site?",
-    resposta:
-      "O documento é um PDF pronto pra enviar por e-mail ou WhatsApp. O site é um endereço seu, que qualquer pessoa acessa e que aparece no Google. Você escolhe um ou os dois.",
-  },
-  {
-    id: "portfolio-textos-prontos",
-    servico: "portfolio",
-    pergunta: "Preciso ter os textos prontos?",
-    resposta:
-      "Não. A gente escreve a bio, o “sobre mim” e a descrição de cada projeto, com base na nossa conversa. Só precisamos entender seu tom de voz e qual ideia você quer passar.",
-  },
-  {
-    id: "portfolio-os-dois-formatos",
-    servico: "portfolio",
-    pergunta: "Posso contratar os dois formatos?",
-    resposta:
-      "Sim. Nos dois formatos, a curadoria e os textos entram uma vez só.",
-  },
-
-  // ---------- Complementos Ilustrados
-  {
-    id: "complementos-editar-ilustracoes",
-    servico: "complementos-ilustrados",
-    pergunta: "Posso editar as ilustrações?",
-    resposta:
-      "As ilustrações são entregues prontas, em PNG ou SVG, e não são editáveis. Os textos e layouts que acompanham as peças ficam editáveis, e você tem até 2 rodadas de ajuste por peça.",
-  },
-  {
-    id: "complementos-contratar-sozinho",
-    servico: "complementos-ilustrados",
-    pergunta: "Posso contratar só uma peça?",
-    resposta:
-      "Pode. Cada ilustração pode ser contratada sozinha ou junto de qualquer outro serviço, e em cada item mostramos com o que ele combina melhor.",
-  },
-  {
-    id: "complementos-carrossel",
-    servico: "complementos-ilustrados",
-    pergunta: "Quantas lâminas tem um carrossel?",
-    resposta:
-      "Até 8 lâminas ilustradas, com roteiro e textos editáveis. Também temos o pacote com 3 carrosséis na mesma linguagem visual.",
-  },
-
-  // ---------- Materiais Gráficos
-  {
-    id: "materiais-impressao-inclusa",
-    servico: "materiais-graficos",
-    pergunta: "A impressão está inclusa?",
-    resposta:
-      "Não. A impressão é paga direto à gráfica. A gente pode indicar gráficas e conferir a prova antes de imprimir.",
-  },
-  {
-    id: "materiais-formato-arquivos",
-    servico: "materiais-graficos",
-    pergunta: "Em que formato recebo os arquivos?",
-    resposta: "Em PDF de alta resolução, pronto para a gráfica, e em PNG para usar no digital.",
-  },
-  {
-    id: "materiais-trocar-precos",
-    servico: "materiais-graficos",
-    pergunta: "Consigo trocar os preços do cardápio sozinha?",
-    resposta: "Consegue. Cardápio e flyer podem vir em versão editável, pra você trocar preços e itens quando precisar.",
+      "O contrato mínimo é de 3 meses, com renovação automática. Para encerrar, avise até 20 dias antes do fim do período.",
   },
 
   // ---------- Gestão de Redes Sociais
+  {
+    id: "gestao-voces-postam-por-mim",
+    servico: "gestao-de-redes",
+    pergunta: "Vocês postam por mim?",
+    resposta:
+      "Sim. Na gestão mensal, a gente planeja, cria e publica os seus conteúdos, com a identidade da sua marca. Você aprova o calendário do mês antes de começar.",
+  },
   {
     id: "gestao-implantacao",
     servico: "gestao-de-redes",
     pergunta: "O que é a implantação e por que ela vem antes?",
     resposta:
-      "É o que deixa o seu perfil e o seu visual prontos antes do primeiro mês: diagnóstico, bio, capas dos destaques e templates. Assim, os posts já nascem com identidade e direção. É um projeto único, e tudo fica com você, mesmo sem a gestão.",
+      "É o que deixa o seu perfil pronto para a gestão: diagnóstico, bio, destaques organizados, visual do perfil e templates. Assim, os posts já nascem com direção. Tudo isso fica com você, mesmo sem a gestão.",
   },
   {
     id: "gestao-ja-tenho-identidade",
     servico: "gestao-de-redes",
     pergunta: "Já tenho identidade visual, o que muda?",
     resposta:
-      "Você faz a implantação com identidade: adaptamos os seus templates, e a implantação não inclui estudo de cores e tipografia nem elementos gráficos de apoio. Ela fica mais enxuta.",
+      "A gente aproveita o visual que você já tem e foca no perfil. Se você ainda não tem identidade visual, criamos a base visual do perfil na implantação.",
+    link: { to: "/servicos/identidade-visual", rotulo: "Ver Identidade Visual" },
   },
   {
-    id: "gestao-mes-piloto",
+    id: "gestao-mes-de-teste",
     servico: "gestao-de-redes",
-    pergunta: "Como funciona o mês piloto?",
+    pergunta: "Como funciona o mês de teste?",
     resposta:
-      "É um teste opcional de 30 dias, com materiais enxutos e uma reunião de resultados no dia 30. Você vê o trabalho acontecendo antes de decidir pela gestão mensal.",
+      "É opcional: 30 dias para sentir a rotina antes de decidir, com uma reunião de resultados no fim.",
+  },
+  {
+    id: "gestao-publicar-sozinha",
+    servico: "gestao-de-redes",
+    pergunta: "Posso só organizar o perfil e publicar sozinha?",
+    resposta:
+      "Pode. Na consultoria de perfil, você recebe diagnóstico, bio estratégica, destaques organizados e um calendário de conteúdo de 30 dias, para seguir com autonomia.",
   },
   {
     id: "gestao-videos",
     servico: "gestao-de-redes",
     pergunta: "Quem grava os vídeos?",
     resposta:
-      "Você. Os Reels são feitos com vídeos que você envia já editados, e a captação presencial de foto e vídeo não está inclusa.",
+      "Você. Os Reels são feitos com vídeos que você grava, e a gente cuida da capa, da chamada e da legenda. A captação presencial de foto e vídeo não está inclusa.",
+  },
+  {
+    id: "gestao-mensagens",
+    servico: "gestao-de-redes",
+    pergunta: "Vocês cuidam das mensagens e dos contatos?",
+    resposta:
+      "Se você quiser, sim: organizamos os contatos que chegam pelo Instagram ou fazemos o primeiro atendimento e encaminhamos para você. A negociação e o fechamento continuam com você.",
   },
   {
     id: "gestao-trafego-pago",
     servico: "gestao-de-redes",
     pergunta: "Vocês fazem tráfego pago?",
     resposta: "Não. Tráfego pago e anúncios ficam fora do nosso escopo.",
-  },
-  {
-    id: "gestao-quanto-tempo",
-    servico: "gestao-de-redes",
-    pergunta: "Por quanto tempo preciso ficar?",
-    resposta:
-      "O contrato mínimo é de 3 meses, com renovação automática. Para encerrar, avise até 20 dias antes do fim do período.",
-    link: { to: "/servicos#como-funciona", rotulo: "Como funciona a contratação" },
   },
   {
     id: "gestao-garantia-resultado",
@@ -316,35 +190,83 @@ export const faqs: Faq[] = [
       "Não. Nosso compromisso é com constância e qualidade. Número de seguidores e vendas dependem de muitos fatores.",
   },
 
-  // ---------- Gestão de Leads
+  // ---------- Identidade Visual
   {
-    id: "leads-vendem-por-mim",
-    servico: "gestao-de-leads",
-    pergunta: "Vocês vendem por mim?",
-    resposta: "Não. A negociação e o fechamento continuam com você. A gente organiza e encaminha os contatos.",
+    id: "identidade-so-logotipo",
+    servico: "identidade-visual",
+    pergunta: "Vocês criam só o logotipo?",
+    resposta:
+      "Você escolhe o que entra na proposta: só o logo ou a identidade completa, com estudo de cores e tipografia, elementos gráficos, manual da marca e templates.",
   },
   {
-    id: "leads-ferramentas",
-    servico: "gestao-de-leads",
-    pergunta: "Que ferramentas usam?",
+    id: "identidade-editar-materiais",
+    servico: "identidade-visual",
+    pergunta: "Vou conseguir editar os materiais?",
     resposta:
-      "Usamos ferramentas que já existem, como planilha, Trello, WhatsApp Business ou um CRM. Se você escolher uma assinatura paga, o custo é seu.",
+      "Sim. O manual da marca e os templates são editáveis no Canva, para você ter autonomia. Os arquivos finais do logo vêm prontos para digital e impressão.",
   },
   {
-    id: "leads-fins-de-semana",
-    servico: "gestao-de-leads",
-    pergunta: "E nos fins de semana?",
+    id: "identidade-nao-gostei",
+    servico: "identidade-visual",
+    pergunta: "E se eu não gostar da primeira proposta?",
     resposta:
-      "O primeiro atendimento funciona de segunda a sexta, das 9h às 18h. O plantão aos sábados é opcional.",
+      "Você recebe propostas de logo e a gente refina a versão que você escolher. Você tem até 2 rodadas de ajuste.",
   },
   {
-    id: "leads-dados-dos-contatos",
-    servico: "gestao-de-leads",
-    pergunta: "De quem são os dados dos contatos?",
+    id: "identidade-ja-tenho-marca",
+    servico: "identidade-visual",
+    pergunta: "Já tenho marca, vocês fazem só o que falta?",
     resposta:
-      "São seus. A planilha de contatos é sempre da cliente, e a gente usa os dados só para o serviço contratado.",
+      "Fazemos. Criamos templates novos, uma submarca ou peças para o dia a dia, sempre dentro da identidade que você já tem.",
+  },
+  {
+    id: "identidade-materiais-ilustracoes",
+    servico: "identidade-visual",
+    pergunta: "Vocês fazem materiais gráficos e ilustrações?",
+    resposta:
+      "Fazemos. Criamos cartão de visita, flyer, folder, cardápio, papelaria, banner e rótulo, além de ilustrações como persona, infográfico, ícones e personagem da marca. A impressão não está inclusa: ela é paga direto à gráfica.",
+  },
+
+  // ---------- Criação de Sites
+  {
+    id: "sites-celular",
+    servico: "sites",
+    pergunta: "O site funciona no celular?",
+    resposta:
+      "Sim. Todo site é pensado para computador e celular, com leitura fácil e contato sempre à mão.",
+  },
+  {
+    id: "sites-loja-virtual",
+    servico: "sites",
+    pergunta: "Vocês fazem loja virtual ou sistema?",
+    resposta:
+      "Não. Fazemos sites institucionais, landing pages e portfólios. Lojas virtuais e sistemas ficam fora do nosso escopo.",
+  },
+  {
+    id: "sites-dominio-hospedagem",
+    servico: "sites",
+    pergunta: "Domínio e hospedagem estão inclusos?",
+    resposta:
+      "A gente orienta cada passo, e tudo fica no seu nome. Os custos de domínio, hospedagem e ferramentas pagas não estão inclusos e são pagos por você, direto ao fornecedor.",
+  },
+  {
+    id: "sites-ja-tenho-site",
+    servico: "sites",
+    pergunta: "Já tenho site, vocês conseguem melhorar?",
+    resposta:
+      "Conseguimos. Começamos sempre pelo diagnóstico, com usabilidade, acessibilidade, velocidade e SEO. Se refazer valer mais a pena, a gente avisa.",
+  },
+  {
+    id: "sites-suporte",
+    servico: "sites",
+    pergunta: "O site tem suporte depois de pronto?",
+    resposta: "Sim. Um site novo inclui suporte inicial para pequenos ajustes. Para manter o site em dia, também fazemos manutenção mensal.",
+  },
+  {
+    id: "sites-portfolio",
+    servico: "sites",
+    pergunta: "Vocês fazem portfólio?",
+    resposta:
+      "Fazemos, em site ou em documento. A gente seleciona os melhores projetos e organiza tudo para você mostrar o seu trabalho com clareza.",
   },
 ];
-
-export const faqsDoServico = (faqKey: string, limite = 5): Faq[] =>
-  faqs.filter((f) => f.servico === faqKey).slice(0, limite);

@@ -7,6 +7,11 @@ DirectorySlash Off
 DirectoryIndex index.html
 RewriteEngine On
 
+# 0) Serviços antigos: 301 direto para a página nova (um salto só, já em https e sem www)
+RewriteRule ^servicos/(instagram-estrategico|gestao-de-leads|gestao-de-redes-sociais)/?$ https://lunaecriativo.com.br/servicos/gestao-de-redes [L,R=301]
+RewriteRule ^servicos/(complementos-ilustrados|materiais-graficos)/?$ https://lunaecriativo.com.br/servicos/identidade-visual [L,R=301]
+RewriteRule ^servicos/(portfolio|presenca-digital)/?$ https://lunaecriativo.com.br/servicos/sites [L,R=301]
+
 # 1) Forçar HTTPS e domínio sem www (redirect permanente 301)
 RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]

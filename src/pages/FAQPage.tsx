@@ -85,14 +85,9 @@ const FAQPage = () => {
 
   const abaAtual = faqAbas.find((a) => a.id === abaAtiva)!;
   const paginaDoTema: Record<string, string> = {
+    "gestao-de-redes": "/servicos/gestao-de-redes",
     "identidade-visual": "/servicos/identidade-visual",
-    "instagram-estrategico": "/servicos/instagram-estrategico",
-    site: "/servicos/presenca-digital",
-    portfolio: "/servicos/portfolio",
-    "complementos-ilustrados": "/servicos/complementos-ilustrados",
-    "materiais-graficos": "/servicos/materiais-graficos",
-    "gestao-de-redes": "/servicos/gestao-de-redes-sociais",
-    "gestao-de-leads": "/servicos/gestao-de-leads",
+    sites: "/servicos/sites",
   };
 
   return (
@@ -206,6 +201,9 @@ const FAQPage = () => {
                 aria-label={buscando ? "Resultados da busca" : undefined}
                 tabIndex={0}
               >
+                <h2 className="sr-only">
+                  {buscando ? "Resultados da busca" : `Perguntas sobre ${abaAtual.label}`}
+                </h2>
                 {buscando && (
                   <p className="font-body text-sm text-muted-foreground mb-4">
                     Mostrando resultados de todos os temas.

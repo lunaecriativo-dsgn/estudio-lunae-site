@@ -21,7 +21,7 @@ const Index = () => {
         "url": `${SITE_URL}/`,
         "logo": `${SITE_URL}/logo-lunae.png`,
         "image": `${SITE_URL}/logo-lunae.png`,
-        "description": "Estúdio criativo de Santos (SP) que cria identidade visual, Instagram estratégico e sites para mulheres empreendedoras, profissionais autônomas e pequenos negócios.",
+        "description": "Estúdio criativo de Santos (SP) que cuida das redes sociais todo mês e cria identidade visual e sites para mulheres empreendedoras, profissionais autônomas e pequenos negócios.",
         "email": "comercial@lunaecriativo.com.br",
         "telephone": "+55-13-99159-8181",
         "address": { "@type": "PostalAddress", "addressLocality": "Santos", "addressRegion": "SP", "addressCountry": "BR" },
@@ -36,7 +36,7 @@ const Index = () => {
           { "@type": "Person", "name": "Luiza Menezes", "jobTitle": "Cofundadora · UX/UI e Desenvolvimento" },
           { "@type": "Person", "name": "Nayla Prilla", "jobTitle": "Cofundadora · Ilustração e Design Visual" }
         ],
-        "knowsAbout": ["identidade visual", "branding", "Instagram para negócios", "UX/UI", "criação de sites", "ilustração autoral"],
+        "knowsAbout": ["gestão de redes sociais", "identidade visual", "branding", "criação de sites", "UX/UI", "ilustração autoral"],
         "sameAs": [
           "https://www.instagram.com/lunae.estudiocriativo/",
           "https://www.linkedin.com/company/lunae-estudiocriativo/"
@@ -56,8 +56,8 @@ const Index = () => {
   return (
     <>
       <SEO 
-        title="Lunae Estúdio Criativo · Identidade Visual, Instagram e Sites"
-        description="Estúdio criativo em Santos (SP) que cria identidade visual, Instagram estratégico e sites para empreendedoras e pequenos negócios. Atendimento em todo o Brasil."
+        title="Lunae Estúdio Criativo · Redes Sociais, Identidade Visual e Sites"
+        description="Estúdio criativo em Santos (SP) que cuida das redes sociais todo mês e cria identidade visual e sites para empreendedoras e pequenos negócios. Atendimento em todo o Brasil."
         schema={homeSchema}
       />
 
